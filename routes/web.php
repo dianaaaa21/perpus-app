@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\MemberController; // baris baru: memanggil MemberController[cite: 19]
 use App\Http\Controllers\ProfileController;
 
 Route::get('/', [HomeController::class, 'index']);
@@ -13,6 +14,7 @@ Route::get('/kontak', [HomeController::class, 'kontak']);
 Route::middleware(['auth'])->group(function () {
     // Rute Modul Buku
     Route::resource('books', BookController::class);
+    Route::resource('members', MemberController::class); // baris baru: 7 alamat CRUD untuk anggota[cite: 20]
     
     // Rute Dashboard
     Route::get('/dashboard', function () {

@@ -8,8 +8,10 @@ import { Link } from '@inertiajs/vue3';
         <nav class="space-y-2">
             <Link href="/dashboard" class="block hover:text-gray-300">Dashboard</Link>
             <Link href="/" class="block hover:text-gray-300">Beranda</Link>
-            <!-- Baris baru: menu menuju daftar buku -->
+            <!-- Baris baru: menu menuju daftar buku, href harus sama dengan Route::resource pada Langkah 3 -->[cite: 20]
             <Link href="/books" class="block hover:text-gray-300">Data Buku</Link>
+            <!-- Baris baru: menu menuju daftar anggota, href harus sama dengan Route::resource('members', ...) -->[cite: 20]
+            <Link href="/members" class="block hover:text-gray-300">Data Anggota</Link>[cite: 20]
         </nav>
     </aside>
 </template>

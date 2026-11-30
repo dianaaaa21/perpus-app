@@ -5,6 +5,7 @@ use Inertia\Inertia;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\MemberController; // baris baru: memanggil MemberController
+use App\Http\Controllers\LoanController;
 use App\Http\Controllers\ProfileController;
 
 Route::get('/', [HomeController::class, 'index']);
@@ -22,6 +23,7 @@ Route::middleware(['auth'])->group(function () {
         ->name('members.cek-nis');
     Route::resource('books', BookController::class);
     Route::resource('members', MemberController::class); // baris baru: 7 alamat CRUD untuk anggota
+    Route::resource('loans', LoanController::class)->only(['index', 'create', 'store']);
     
     // Rute Dashboard
     Route::get('/dashboard', function () {

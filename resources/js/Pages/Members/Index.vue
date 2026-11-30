@@ -186,5 +186,3 @@ onBeforeUnmount(() => {
         </div>
     </AuthenticatedLayout>
 </template>
-
-```

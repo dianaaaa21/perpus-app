@@ -109,61 +109,74 @@ onBeforeUnmount(() => {
 
 <template>
     <AuthenticatedLayout>
-        <h1>Data Buku</h1>
+        <!-- Perbaikan tampilan: seluruh isi dibungkus div p-4 (jarak dalam) seperti halaman Anggota -->
+        <div class="p-4">
+            <h1 class="text-xl font-bold">Data Buku</h1>
 
-        <!-- Flash message: Menampilkan pesan sukses dari session jika ada -->
-        <div v-if="$page.props.flash.success" class="alert alert-success" style="color: red; margin-bottom: 10px;">
-            {{ $page.props.flash.success }}
+            <!-- Flash message: Menampilkan pesan sukses dari session jika ada -->
+            <div v-if="$page.props.flash.success" class="my-2 text-green-700">
+                {{ $page.props.flash.success }}
+            </div>
+
+            <div class="my-3 flex items-center gap-3">
+                <!-- Link menuju form tambah buku, akan diarahkan ke Books/Create.vue -->
+                <Link href="/books/create">+ Tambah Buku</Link>
+
+                <!-- Tidak ada lagi @keyup.enter: pencarian berjalan otomatis lewat watch(keyword) -->
+                <input
+                    v-model="keyword"
+                    type="text"
+                    placeholder="Ketik judul atau pengarang..."
+                />
+
+                <!-- Penanda bahwa permintaan AJAX sedang berjalan -->
+                <span v-if="sedangMencari" class="text-gray-500">Mencari...</span>
+            </div>
+
+            <!-- Pesan jika permintaan AJAX gagal -->
+            <div v-if="pesanError" class="my-2 text-red-600">{{ pesanError }}</div>
+
+            <!-- Tabel daftar buku -->
+            <table class="mt-4 w-full border-collapse border border-gray-300">
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="border border-gray-300 p-2 text-left">Kode</th>
+                        <th class="border border-gray-300 p-2 text-left">Judul</th>
+                        <th class="border border-gray-300 p-2 text-left">Pengarang</th>
+                        <th class="border border-gray-300 p-2 text-left">Stok</th>
+                        <th class="border border-gray-300 p-2 text-left">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="buku in daftarBuku" :key="buku.id">
+                        <td class="border border-gray-300 p-2">{{ buku.kode_buku }}</td>
+                        <td class="border border-gray-300 p-2">{{ buku.judul ?? buku.title }}</td>
+                        <td class="border border-gray-300 p-2">{{ buku.pengarang ?? buku.author }}</td>
+                        <td class="border border-gray-300 p-2">{{ buku.stok }}</td>
+                        <td class="border border-gray-300 p-2">
+                            <!-- Link menuju form edit buku, akan diarahkan ke Books/Edit.vue -->
+                            <Link
+                                :href="`/books/${buku.id}/edit`"
+                                class="mr-3 text-blue-600 hover:underline"
+                            >
+                                Edit
+                            </Link>
+                            <button
+                                type="button"
+                                class="text-red-600 hover:underline"
+                                @click="hapus(buku.id)"
+                            >
+                                Hapus
+                            </button>
+                        </td>
+                    </tr>
+                    <tr v-if="daftarBuku.length === 0">
+                        <td colspan="5" class="border border-gray-300 p-4 text-center text-gray-500">
+                            Tidak ada data buku.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
-
-        <!-- Link menuju form tambah buku, akan diarahkan ke Books/Create.vue -->
-        <Link href="/books/create">+ Tambah Buku</Link>
-
-        <!-- Tidak ada lagi @keyup.enter: pencarian berjalan otomatis lewat -->
-        <!-- watch(keyword) -->
-        <input
-            v-model="keyword"
-            type="text"
-            placeholder="Ketik judul atau pengarang..."
-        >
-
-        <!-- Penanda bahwa permintaan AJAX sedang berjalan -->
-        <span v-if="sedangMencari">Mencari...</span>
-        <!-- Pesan jika permintaan AJAX gagal -->
-        <p v-if="pesanError">{{ pesanError }}</p>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Kode</th>
-                    <th>Judul</th>
-                    <th>Pengarang</th>
-                    <th>Stok</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                <!-- v-for kini membaca daftarBuku (hasil pencarian atau daftar -->
-                <!-- bawaan), bukan books.data -->
-                <tr v-for="book in daftarBuku" :key="book.id">
-                    <td>{{ book.kode_buku }}</td>
-                    <td>{{ book.judul }}</td>
-                    <td>{{ book.pengarang }}</td>
-                    <td>{{ book.stok }}</td>
-                    <td>
-                        <!-- Link menuju form edit buku, akan diarahkan ke -->
-                        <!-- Books/Edit.vue -->
-                        <Link :href="`/books/${book.id}/edit`">Edit</Link>
-                        <!-- Tombol hapus buku, memanggil function hapus() di -->
-                        <!-- atas -->
-                        <button @click="hapus(book.id)">Hapus</button>
-                    </td>
-                </tr>
-                <!-- Baris baru: pesan jika tidak ada data yang cocok -->
-                <tr v-if="daftarBuku.length === 0">
-                    <td colspan="5">Tidak ada buku yang ditemukan.</td>
-                </tr>
-            </tbody>
-        </table>
     </AuthenticatedLayout>
 </template>

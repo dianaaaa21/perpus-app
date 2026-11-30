@@ -26,6 +26,28 @@ class BookController extends Controller
         ]);
     }
 
+    /**
+     * Endpoint JSON untuk live search buku (dipanggil oleh Axios).
+     */
+    public function search(Request $request)
+    {
+        // Kata kunci dibaca dari query string, misalnya /books/search?q=laravel
+        $kataKunci = $request->query('q', '');
+
+        // Dua kondisi (judul ATAU pengarang) dikelompokkan di dalam satu function,
+        // lalu diambil maksimal 10 baris dengan kolom yang diperlukan saja
+        $books = Book::where(function ($query) use ($kataKunci) {
+            $query->where('judul', 'like', "%{$kataKunci}%")
+                  ->orWhere('pengarang', 'like', "%{$kataKunci}%");
+        })
+            ->latest()
+            ->limit(10)
+            ->get(['id', 'kode_buku', 'judul', 'pengarang', 'stok']);
+
+        // response()->json() mengirim data mentah (JSON), bukan halaman Inertia
+        return response()->json($books);
+    }
+
     public function create()
     {
         return inertia('Books/Create');
@@ -84,10 +106,10 @@ class BookController extends Controller
 
     public function destroy(Book $book)
     {
-        // Menghapus baris data buku ini secara permanen dari tabel books[cite: 8]
+        // Menghapus baris data buku ini secara permanen dari tabel books
         $book->delete();
 
-        // Kembali ke daftar buku, sertakan flash message[cite: 8]
+        // Kembali ke daftar buku, sertakan flash message
         return redirect()->route('books.index')->with('success', 'Buku berhasil dihapus');
     }
 }

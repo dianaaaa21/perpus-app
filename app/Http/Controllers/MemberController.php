@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage; // baris baru: untuk menghapus berkas fo
 class MemberController extends Controller
 {
     /**
-     * Display a listing of the resource.
+- Display a listing of the resource.
      */
     public function index(Request $request)
     {
@@ -26,7 +26,52 @@ class MemberController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
+- Endpoint JSON untuk live search anggota (dipanggil oleh Axios).
+     */
+    public function search(Request $request)
+    {
+        // Kata kunci dibaca dari query string, misalnya /members/search?q=ani
+        $kataKunci = $request->query('q', '');
+
+        // nama ATAU nis_nim yang cocok, maksimal 10 baris
+        $members = Member::where(function ($query) use ($kataKunci) {
+            $query->where('nama', 'like', "%{$kataKunci}%")
+                  ->orWhere('nis_nim', 'like', "%{$kataKunci}%");
+        })
+            ->latest()
+            ->limit(10)
+            ->get(['id', 'nama', 'nis_nim', 'no_hp', 'foto']);
+
+        return response()->json($members);
+    }
+
+    /**
+     * Endpoint JSON untuk validasi realtime: apakah NIS/NIM masih tersedia?
+     */
+    public function cekNis(Request $request)
+    {
+        // NIS/NIM yang sedang diketik, misalnya /members/cek-nis?nis_nim=2023001
+        $nisNim = $request->query('nis_nim', '');
+
+        // abaikan = id anggota yang sedang diedit (kosong pada form tambah)
+        $abaikanId = $request->query('abaikan');
+
+        // Apakah ada anggota lain yang sudah memakai NIS/NIM ini?
+        $sudahDipakai = Member::where('nis_nim', $nisNim)
+            ->when($abaikanId, function ($query, $id) {
+                // Jika ada id yang diabaikan, jangan hitung anggota itu sendiri
+                $query->where('id', '!=', $id);
+            })
+            ->exists();
+
+        // Dibalas sebagai JSON, misalnya {"tersedia":true}
+        return response()->json([
+            'tersedia' => ! $sudahDipakai,
+        ]);
+    }
+
+    /**
+- Show the form for creating a new resource.
      */
     public function create()
     {
@@ -34,7 +79,7 @@ class MemberController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+- Store a newly created resource in storage.
      */
     public function store(Request $request)
     {
@@ -60,7 +105,7 @@ class MemberController extends Controller
     }
 
     /**
-     * Display the specified resource.
+- Display the specified resource.
      */
     public function show(Member $member)
     {
@@ -68,7 +113,7 @@ class MemberController extends Controller
     }
 
     /**
-     * Show the form for editing the specified resource.
+- Show the form for editing the specified resource.
      */
     public function edit(Member $member)
     {
@@ -79,7 +124,7 @@ class MemberController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+- Update the specified resource in storage.
      */
     public function update(Request $request, Member $member)
     {
@@ -111,7 +156,7 @@ class MemberController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+- Remove the specified resource from storage.
      */
     public function destroy(Member $member)
     {
